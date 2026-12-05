@@ -85,6 +85,7 @@ a{color:inherit}
 .btn.borde{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
 .btn.azul{background:var(--azul);color:#fff;box-shadow:0 5px 0 var(--noche)}
 .btn.chico{background:transparent;color:var(--azul);box-shadow:inset 0 0 0 2px var(--azul);padding:9px 18px;font-size:15px}
+.btn.azul.chico{background:var(--azul);color:#fff;box-shadow:0 3px 0 var(--noche)}
 
 /* collage de fotos */
 .album{position:relative;aspect-ratio:1/1;max-width:min(740px,78vh);width:100%;justify-self:center}
@@ -189,6 +190,7 @@ h2{font-size:clamp(32px,4.6vw,52px);color:var(--azul);margin-bottom:10px}
 .pola .editar:hover,.pola .editar:focus-visible{transform:scale(1.08)}
 .pola .editar svg{width:12px;height:12px}
 .anotate .sub{color:var(--noche)}
+.form.solo-muro{grid-template-columns:minmax(0,1fr)}
 .form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;background:#fff;border-radius:28px;padding:clamp(20px,3vw,38px);box-shadow:0 24px 40px -24px rgba(10,23,69,.5)}
 label.t,.t{display:block;font-weight:800;margin-bottom:6px}
 input[type=text],textarea{width:100%;font:16px Outfit,sans-serif;padding:12px 14px;border:2px solid var(--linea);border-radius:14px;background:var(--hielo);color:var(--noche)}
@@ -332,11 +334,13 @@ footer .cuando{font:400 clamp(15px,1.6vw,19px) Silkscreen,monospace;color:var(--
   <div class="wrap">
     <h2 id="formTitulo">Anotate</h2>
     <div class="editando" id="editando" hidden>
-      <p><b>Ya estás en el muro.</b> Cambiá tu mensaje, foto, gif o a qué vas, y tocá <b>Guardar cambios</b>.</p>
+      <p id="avisoPrincipal"><b>Ya estás en el muro.</b> Cambiá tu mensaje, foto, gif o a qué vas, y tocá <b>Guardar cambios</b>.</p>
+      <p id="avisoExtra" hidden><b id="cuantasExtras"></b> <button type="button" class="btn chico" id="volverPrincipal">Volver a lo mío</button></p>
+      <p><button type="button" class="btn azul chico" id="sumarOtra">+ Sumar otra cosa al muro</button></p>
       <p class="otro">¿Querés editarlo desde otro celu o compu? <button type="button" class="btn chico" id="copiarLink">Copiar mi link para editar</button> <span id="copiado" role="status"></span></p>
     </div>
     <form class="form" id="form" novalidate>
-      <div>
+      <div id="colDatos">
         <div class="campo">
           <label class="t" for="nombre">Tu nombre</label>
           <input type="text" id="nombre" maxlength="60" autocomplete="name" placeholder="Como te conozco yo" required>
@@ -590,6 +594,7 @@ const usarSupa = !!(C.supabaseUrl && C.supabaseKey && window.supabase);
 const sb = usarSupa ? window.supabase.createClient(C.supabaseUrl, C.supabaseKey) : null;
 $("#demo").hidden = usarSupa;
 
+const MAX_EXTRAS = 10;   // cosas de más que cada uno puede sumar al muro
 const api = usarSupa ? {
   async list() {
     const { data, error } = await sb.from("invitados").select("id,created_at,nombre,eventos,mensaje,foto_url,gif_url").order("created_at", {ascending: false});
@@ -606,8 +611,18 @@ const api = usarSupa ? {
     if (error) throw error;
   },
   async remove(id, clave) { const { error } = await sb.rpc("borrarme", {p_id: id, p_clave: clave}); if (error) throw error; },
+  async listExtras() {
+    const { data, error } = await sb.from("extras").select("id,invitado_id,created_at,mensaje,foto_url,gif_url").order("created_at", {ascending: false});
+    if (error) throw error; return data;
+  },
+  async saveExtra(x, clave) {
+    const { error } = await sb.rpc("poner_extra", {p_invitado: x.invitado_id, p_clave: clave, p_id: x.id, p_mensaje: x.mensaje, p_foto_url: x.foto_url, p_gif_url: x.gif_url});
+    if (error) throw error;
+  },
+  async removeExtra(invitado, clave, id) { const { error } = await sb.rpc("borrar_extra", {p_invitado: invitado, p_clave: clave, p_id: id}); if (error) throw error; },
   subscribe(cb) {
-    sb.channel("muro").on("postgres_changes", {event: "*", schema: "public", table: "invitados"}, cb).subscribe();
+    sb.channel("muro").on("postgres_changes", {event: "*", schema: "public", table: "invitados"}, cb)
+      .on("postgres_changes", {event: "*", schema: "public", table: "extras"}, cb).subscribe();
     setInterval(cb, 45000);
   }
 } : {
@@ -618,7 +633,15 @@ const api = usarSupa ? {
     if (i >= 0) l[i] = {...l[i], ...r}; else l.unshift({...r, created_at: new Date().toISOString()});
     if (!store.set("demo_invitados", l)) throw new Error("El navegador no tiene lugar para guardar la foto en modo prueba.");
   },
-  async remove(id) { store.set("demo_invitados", (store.get("demo_invitados") || []).filter(x => x.id !== id)); },
+  async remove(id) { store.set("demo_invitados", (store.get("demo_invitados") || []).filter(x => x.id !== id)); store.set("demo_extras", (store.get("demo_extras") || []).filter(x => x.invitado_id !== id)); },
+  async listExtras() { return store.get("demo_extras") || []; },
+  async saveExtra(x) {
+    const l = store.get("demo_extras") || []; const i = l.findIndex(y => y.id === x.id);
+    if (i < 0 && l.filter(y => y.invitado_id === x.invitado_id).length >= MAX_EXTRAS) throw new Error("maximo 10");
+    if (i >= 0) l[i] = {...l[i], ...x}; else l.unshift({...x, created_at: new Date().toISOString()});
+    if (!store.set("demo_extras", l)) throw new Error("El navegador no tiene lugar para guardar la foto en modo prueba.");
+  },
+  async removeExtra(invitado, clave, id) { store.set("demo_extras", (store.get("demo_extras") || []).filter(x => x.id !== id)); },
   subscribe() {}
 };
 
@@ -639,17 +662,26 @@ const SIMULADOS = !SIMULAR ? [] : (() => {
   }
   return out;
 })();
+const SIM_EXTRAS = !SIMULAR ? [] : [0, 1, 2, 5, 7, 7, 11, 16].map((k, i) => ({ id: "simx-" + i, simulado: true, invitado_id: "sim-" + k,
+  created_at: new Date(Date.now() - (k + .5) * 36e5).toISOString(),
+  mensaje: i % 3 === 1 ? null : ["Y otra cosa más:", "Me olvidé de decirte que te quiero", "Segunda dosis de felicitaciones", "Mirá lo que encontré", "PD: llevo bocina"][i % 5],
+  foto_url: i % 2 && IMGS.length ? IMGS[(i * 7 + 1) % IMGS.length] : null, gif_url: !(i % 2) && i % 3 !== 0 && IMGS.length ? IMGS[(i * 11 + 4) % IMGS.length] : null }));
 
 /* ---------- estado ---------- */
-let lista = [], filtro = "todos", fotoBlob = null, fotoBorrada = false, gifElegido = null;
+let lista = [], extras = [], hayExtras = true, modo = "principal", filtro = "todos", fotoBlob = null, fotoBorrada = false, gifElegido = null;
 let yo = store.get("recibida_yo"), conLink = false; // {id, clave}
 // link para editar desde otro dispositivo: ...#editar=<id>.<clave>
 { const h = /^#editar=([0-9a-f-]{36})\.([0-9a-f]{16,128})$/i.exec(location.hash);
   if (h) { conLink = true; yo = { id: h[1].toLowerCase(), clave: h[2].toLowerCase() }; store.set("recibida_yo", yo); history.replaceState(null, "", location.pathname + location.search + "#anotate"); } }
 const mio = () => yo && lista.find(x => x.id === yo.id);
+const misExtras = () => yo ? extras.filter(x => x.invitado_id === yo.id && !x.simulado) : [];
+const extraMio = id => misExtras().find(x => x.id === id);
 
 async function cargar() {
-  try { lista = [...(await api.list() || []), ...SIMULADOS]; render(); }
+  try {
+    const [inv, ext] = await Promise.all([api.list(), api.listExtras().then(r => (hayExtras = true, r), e => { console.warn("Sin tabla extras todavía (corré supabase.sql):", e?.message); hayExtras = false; return []; })]);
+    lista = [...(inv || []), ...SIMULADOS]; extras = [...(ext || []), ...SIM_EXTRAS]; render();
+  }
   catch (e) { console.error(e); $("#muroGrid").innerHTML = '<div class="vacio"><h3>No se pudo cargar el muro</h3><p>Probá recargar en un ratito.</p></div>'; }
 }
 
@@ -696,10 +728,15 @@ function render() {
       ${van.length > max ? `<div class="todos" role="tooltip"><b>Van los ${van.length}</b><div class="chips">${van.map(x => `<span class="chip">${esc(x.nombre)}</span>`).join("")}</div></div>` : ""}</div></div></article>`;
   }).join("");
 
-  const n = id => id === "todos" ? lista.length : lista.filter(x => (x.eventos || []).includes(id)).length;
+  // cada cosa del muro: lo principal de cada uno + lo que sumó aparte (con su nombre y a qué va)
+  const porId = new Map(lista.map(x => [x.id, x]));
+  const posts = [...lista.map(x => ({...x, dueno: x.id, clave: "principal"})),
+    ...extras.filter(x => porId.has(x.invitado_id)).map(x => { const d = porId.get(x.invitado_id); return {...x, nombre: d.nombre, eventos: d.eventos, simulado: x.simulado || d.simulado, dueno: d.id, clave: x.id}; })]
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
+  const n = id => id === "todos" ? posts.length : posts.filter(x => (x.eventos || []).includes(id)).length;
   $("#filtros").innerHTML = [["todos", "Todos"], ...C.eventos.map(e => [e.id, e.titulo])].map(([id, t]) => `<button type="button" data-f="${esc(id)}" aria-pressed="${filtro === id}">${esc(t)} · ${n(id)}</button>`).join("");
 
-  const vis = lista.filter(x => filtro === "todos" || (x.eventos || []).includes(filtro));
+  const vis = posts.filter(x => filtro === "todos" || (x.eventos || []).includes(filtro));
   const moo = buscarGusto("grito") || buscarGusto("moo"), huh = buscarGusto("huh");
   $("#muroGrid").innerHTML = vis.length ? vis.map(x => {
     const h = hash(x.id), r = ((h % 9) - 4) * .8, t = ((h >> 4) % 11) - 5;
@@ -708,17 +745,46 @@ function render() {
     const gif = gifOk(x.gif_url) || (x.simulado && /^gustos\//.test(x.gif_url || "")) ? x.gif_url : "";
     const tags = (x.eventos || []).filter(id => EV[id]).map(id => `<span>${esc(EV[id].titulo)}</span>`).join("");
     return `<figure class="pola" style="--r:${r}deg;--t:${t}deg;--c:${c};--tape:${tape}">
-      ${yo && yo.id === x.id ? '<button type="button" class="vos editar" data-editar aria-label="Editar lo que pusiste en el muro">vos · editar<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1l3 3-6 6H2V7z" fill="currentColor"/></svg></button>' : ""}
+      ${yo && yo.id === x.dueno && !x.simulado ? `<button type="button" class="vos editar" data-editar="${esc(x.clave)}" aria-label="Editar esto del muro">vos · editar<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1l3 3-6 6H2V7z" fill="currentColor"/></svg></button>` : ""}
       ${foto || gif ? `${foto ? `<img src="${esc(foto)}" alt="Foto de ${esc(x.nombre)}" loading="lazy">` : ""}${gif ? `<img src="${esc(gif)}" alt="GIF de ${esc(x.nombre)}" loading="lazy">` : ""}${x.mensaje ? `<p class="txt">${esc(x.mensaje)}</p>` : ""}`
              : `<div class="nota">${esc(x.mensaje || "¡Voy!")}</div>`}
       <figcaption class="quien">${esc(x.nombre)}</figcaption><div class="tags">${tags || "<span>Solo saluda</span>"}</div></figure>`;
   }).join("") : `<div class="vacio" style="column-span:all">${(lista.length ? huh : moo) ? `<img src="${esc(lista.length ? huh : moo)}" alt="" onerror="this.remove()">` : ""}<h3>${lista.length ? "Nadie en este filtro todavía" : "El muro está vacío"}</h3><p>${lista.length ? "Probá con otro evento." : "Moo Deng grita porque nadie subió nada."}</p><a class="btn azul" href="#anotate">Me anoto</a></div>`;
 
+  actualizarForm();
+}
+
+/* el formulario tiene 3 modos: lo principal (nombre, a qué vas, mensaje), sumar otra cosa al muro, o editar una que sumaste */
+function actualizarForm() {
   const m = mio();
-  $("#borrar").hidden = !m;
-  $("#enviar").textContent = m ? "Guardar cambios" : "Anotarme";
-  $("#formTitulo").textContent = m ? "Editá lo tuyo" : "Anotate";
+  if (!m || (modo !== "principal" && modo !== "nuevo" && !extraMio(modo))) modo = "principal";
+  const extra = modo !== "principal", nuevo = modo === "nuevo", cuantas = misExtras().length;
+  $("#form").classList.toggle("solo-muro", extra);
+  $("#colDatos").hidden = extra;
+  $("#borrar").hidden = !m || nuevo;
+  $("#borrar").textContent = extra ? "Borrar esto del muro" : "Borrar mi respuesta";
+  $("#enviar").textContent = !m ? "Anotarme" : nuevo ? "Sumar al muro" : "Guardar cambios";
+  $("#formTitulo").textContent = !m ? "Anotate" : nuevo ? "Sumá otra cosa" : extra ? "Editá esto" : "Editá lo tuyo";
   $("#editando").hidden = !m;
+  $("#avisoPrincipal").hidden = extra; $("#avisoExtra").hidden = !extra;
+  $("#sumarOtra").hidden = !hayExtras || nuevo || cuantas >= MAX_EXTRAS;
+  $("#cuantasExtras").textContent = nuevo ? `Va al muro con tu nombre. Podés sumar ${MAX_EXTRAS - cuantas} más.` : "Cambiá lo que quieras y tocá Guardar cambios.";
+}
+function limpiarMedia() {
+  fotoBlob = null; fotoBorrada = false; $("#foto").value = ""; $("#prev").hidden = true; $("#sinFoto").hidden = true;
+  elegirGif(null); $("#gifs").hidden = true;
+}
+function ponerModo(m) {
+  modo = m; msg("");
+  if (m === "principal") { limpiarMedia(); llenarForm(); }
+  else {
+    const x = m === "nuevo" ? null : extraMio(m);
+    $("#mensaje").value = x?.mensaje || ""; $("#cc").textContent = $("#mensaje").value.length + " / 500";
+    limpiarMedia();
+    if (x?.foto_url) { $("#prev").src = x.foto_url; $("#prev").hidden = false; $("#sinFoto").hidden = false; }
+    if (gifOk(x?.gif_url)) { elegirGif(x.gif_url); pestana("gif"); } else pestana("foto");
+  }
+  actualizarForm();
 }
 
 function llenarForm() {
@@ -849,8 +915,30 @@ $("#risa").addEventListener("click", e => { if (e.target === $("#risa")) $("#ris
 const nuevaClave = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, "0")).join("");
 const nuevoId = () => crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
 
+async function guardarExtra() {
+  const mensaje = $("#mensaje").value.trim(), nuevo = modo === "nuevo", previo = nuevo ? null : extraMio(modo);
+  if (!mensaje && !fotoBlob && !gifElegido && !(previo?.foto_url && !fotoBorrada)) { reirse(); return; }
+  const btn = $("#enviar"); btn.disabled = true; msg(fotoBlob ? "Subiendo la foto..." : "Guardando...");
+  try {
+    const id = nuevo ? nuevoId() : modo;
+    let foto_url = fotoBorrada ? null : (previo?.foto_url ?? null);
+    if (fotoBlob) foto_url = await api.subirFoto(yo.id, fotoBlob);
+    await api.saveExtra({id, invitado_id: yo.id, mensaje: mensaje || null, foto_url, gif_url: gifElegido}, yo.clave);
+    await cargar();
+    if (nuevo) { $("#mensaje").value = ""; $("#cc").textContent = "0 / 500"; limpiarMedia(); actualizarForm(); }
+    else { fotoBlob = null; fotoBorrada = false; $("#foto").value = ""; }
+    msg(nuevo ? "¡Sumado al muro! Si querés, sumá otra." : "Listo, cambios guardados.", "ok", "bail");
+    confeti();
+    if (nuevo) setTimeout(() => irA($("#muro")), 900);
+  } catch (err) {
+    console.error(err);
+    msg(/maximo/.test(err?.message) ? `Ya sumaste ${MAX_EXTRAS} cosas, es el máximo. Podés editar o borrar alguna.` : err?.message?.includes("lugar") ? err.message : "No se pudo guardar. Revisá la conexión y probá de nuevo.", "err");
+  } finally { btn.disabled = false; }
+}
+
 $("#form").addEventListener("submit", async e => {
   e.preventDefault();
+  if (modo !== "principal" && mio()) { guardarExtra(); return; }
   const nombre = $("#nombre").value.trim();
   const eventos = [...document.querySelectorAll("input[name=ev]:checked")].map(i => i.value);
   const mensaje = $("#mensaje").value.trim();
@@ -876,9 +964,11 @@ $("#form").addEventListener("submit", async e => {
 });
 
 /* editar lo que pusiste: desde tu post del muro, o con tu link desde otro dispositivo */
+$("#sumarOtra").addEventListener("click", () => { ponerModo("nuevo"); $("#mensaje").focus({ preventScroll: true }); irA($("#anotate")); });
+$("#volverPrincipal").addEventListener("click", () => ponerModo("principal"));
 document.addEventListener("click", e => {
-  if (!e.target.closest("[data-editar]") || !mio()) return;
-  llenarForm(); msg(""); irA($("#anotate"));
+  const b = e.target.closest("[data-editar]"); if (!b || !mio()) return;
+  ponerModo(b.dataset.editar === "principal" ? "principal" : b.dataset.editar); irA($("#anotate"));
   setTimeout(() => $("#mensaje").focus({ preventScroll: true }), 900);
 });
 const linkEditar = () => yo ? `${location.origin}${location.pathname}#editar=${yo.id}.${yo.clave}` : "";
@@ -893,8 +983,13 @@ $("#copiarLink").addEventListener("click", async () => {
 let confirmar = false;
 $("#borrar").addEventListener("click", async () => {
   const b = $("#borrar");
-  if (!confirmar) { confirmar = true; b.textContent = "Tocá de nuevo para confirmar"; setTimeout(() => { confirmar = false; b.textContent = "Borrar mi respuesta"; }, 4000); return; }
+  if (!confirmar) { confirmar = true; b.textContent = "Tocá de nuevo para confirmar"; setTimeout(() => { confirmar = false; b.textContent = modo !== "principal" ? "Borrar esto del muro" : "Borrar mi respuesta"; }, 4000); return; }
   confirmar = false;
+  if (modo !== "principal") {
+    try { await api.removeExtra(yo.id, yo.clave, modo); await cargar(); ponerModo("principal"); b.textContent = "Borrar mi respuesta"; msg("Listo, lo saqué del muro.", "ok", "enojad"); }
+    catch (err) { console.error(err); msg("No se pudo borrar. Probá de nuevo.", "err"); }
+    return;
+  }
   try {
     await api.remove(yo.id, yo.clave);
     yo = null; store.set("recibida_yo", null);
