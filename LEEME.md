@@ -30,7 +30,7 @@ Si abrís `index.html` con doble clic en vez de usar `servir.js`, las imágenes 
    - `fiesta`: también bailan en el pie de la página.
    - `enojad`: aparece cuando alguien borra su respuesta.
    - `grito` (o si no, `moo`): aparece cuando el muro está vacío.
-   - En cada evento de `CONFIG.eventos`, `gusto: "palabra"` pega en la tarjeta la imagen que tenga esa palabra (ahora: `kevin` → presentación de tesis, `peluqueria` → huevos y caravana, `slowpoke` → Malbec).
+   - En cada evento de `CONFIG.eventos`, `gusto: "palabra"` pega en la tarjeta la imagen que tenga esa palabra (ahora: `kevin` → presentación de tesis, `peluqueria` → huevos y caravana, `piplup-bailando` → Malbec).
    - `kevin`: Kevin aparece **solo** en la tarjeta de la presentación de tesis, en ningún otro lado de la página.
 5. Actualizá la lista:
    - Si hacés `git commit`, se actualiza sola.

@@ -30,7 +30,7 @@ window.CONFIG = {
       texto: "Vení a ver cómo presento Isotermia. Capacidad a confirmar." },
     { id: "huevos", titulo: "Tirada de huevos y caravana", hora: "Al salir", lugar: "facu", gusto: "peluqueria",
       texto: "Vení a ver cómo me pelan y me tiran huevos. De ahí nos vamos en caravana hasta Malbec, esperemos que no nos frenen." },
-    { id: "malbec", titulo: "Malbec y después joda", hora: "20:30", lugar: "malbec", gusto: "slowpoke",
+    { id: "malbec", titulo: "Malbec y después joda", hora: "20:30", lugar: "malbec", gusto: "piplup-bailando",
       texto: "Mesa reservada a las 20:30. Después salimos de joda a un lugar sorpresa (ni yo sé todavía)." }
   ],
   // Las fotos y gifs salen de la carpeta gustos/ (ver LEEME.md). Las primeras 6 van al collage de arriba.
@@ -157,7 +157,13 @@ h2{font-size:clamp(32px,4.6vw,52px);color:var(--azul);margin-bottom:10px}
 .ev .van b{font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .chip{background:var(--hielo);color:var(--azul2);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700}
-.chip.mas{background:var(--pop);color:#fff}
+.chip.mas{background:var(--pop);color:#fff;border:0;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+/* lista completa: aparece al pasar el mouse por +N (o al tocarlo en el celu) */
+.ev .van{position:relative}
+.todos{display:none;position:absolute;left:-10px;right:-10px;bottom:calc(100% - 6px);z-index:20;background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 2px 0 var(--linea),0 22px 40px -14px rgba(10,23,69,.55);max-height:min(300px,60vh);overflow-y:auto}
+.todos b{font-size:15px;color:var(--noche)}
+@media(hover:hover){.van:has(.mas):hover .todos{display:block}.van:has(.mas){cursor:default}}
+.van.abierto .todos{display:block}
 
 .mapas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
 .mapa{background:#fff;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 0 var(--linea),0 18px 30px -18px rgba(10,23,69,.35)}
@@ -635,7 +641,8 @@ function render() {
     return `<article class="ev"><div class="top">${pega ? `<span class="pega" aria-hidden="true"><img src="${esc(pega)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : ""}<div class="hora">${esc(e.hora)}</div><h3>${esc(e.titulo)}</h3></div>
       <div class="cuerpo"><p>${esc(e.texto)}</p><div class="donde">${esc(C.lugares[e.lugar]?.nombre || "")}</div>
       <div class="van"><b>${van.length ? van.length + (van.length === 1 ? " persona va" : " personas van") : "Todavía nadie, ¡estrenalo vos!"}</b>
-      <div class="chips">${van.slice(0, max).map(x => `<span class="chip">${esc(x.nombre)}</span>`).join("")}${van.length > max ? `<span class="chip mas">+${van.length - max}</span>` : ""}</div></div></div></article>`;
+      <div class="chips">${van.slice(0, max).map(x => `<span class="chip">${esc(x.nombre)}</span>`).join("")}${van.length > max ? `<button type="button" class="chip mas" aria-expanded="false" aria-label="Ver los ${van.length}">+${van.length - max}</button>` : ""}</div>
+      ${van.length > max ? `<div class="todos" role="tooltip"><b>Van los ${van.length}</b><div class="chips">${van.map(x => `<span class="chip">${esc(x.nombre)}</span>`).join("")}</div></div>` : ""}</div></div></article>`;
   }).join("");
 
   const n = id => id === "todos" ? lista.length : lista.filter(x => (x.eventos || []).includes(id)).length;
@@ -851,6 +858,14 @@ document.addEventListener("click", e => {
   const destino = document.getElementById(decodeURIComponent(a.getAttribute("href").slice(1))); if (!destino) return;
   e.preventDefault(); irA(destino); history.pushState(null, "", a.getAttribute("href"));
 });
+
+/* lista completa de invitados al tocar +N (y se cierra tocando afuera) */
+document.addEventListener("click", e => {
+  const b = e.target.closest(".chip.mas"), v = b?.closest(".van");
+  document.querySelectorAll(".van.abierto").forEach(x => { if (x !== v && !x.contains(e.target)) { x.classList.remove("abierto"); x.querySelector(".mas").setAttribute("aria-expanded", "false"); } });
+  if (v) { const on = v.classList.toggle("abierto"); b.setAttribute("aria-expanded", on); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".van.abierto").forEach(x => { x.classList.remove("abierto"); x.querySelector(".mas").setAttribute("aria-expanded", "false"); }); });
 
 /* ---------- agrandar imágenes al tocarlas (en el celular no hay hover) ---------- */
 const ZOOM = ".stk, .foto, .pega, .fila span, .bailan span, .msg img, .vacio img, .pola img";
