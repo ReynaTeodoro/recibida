@@ -11,11 +11,14 @@ create table if not exists public.invitados (
   eventos text[] not null default '{}' check (eventos <@ array['tesis','huevos','malbec']::text[]),
   mensaje text check (char_length(mensaje) <= 500),
   foto_url text check (foto_url is null or foto_url like 'https://%'),
-  gif_url text check (gif_url is null or gif_url ~ '^https://(media[0-9]*|i)\.giphy\.com/')
+  gif_url text
 );
 -- Por si ya habías corrido una versión anterior de este archivo:
-alter table public.invitados add column if not exists gif_url text
-  check (gif_url is null or gif_url ~ '^https://(media[0-9]*|i)\.giphy\.com/');
+alter table public.invitados add column if not exists gif_url text;
+-- Los gifs vienen de KLIPY: cualquier dirección https (antes solo se aceptaba GIPHY)
+alter table public.invitados drop constraint if exists invitados_gif_url_check;
+alter table public.invitados add constraint invitados_gif_url_check
+  check (gif_url is null or (gif_url like 'https://%' and char_length(gif_url) <= 1000));
 drop function if exists public.anotarse(uuid, text, text, text[], text, text);
 
 -- Clave de cada invitado para poder editar/borrar su respuesta (nadie la puede leer)
