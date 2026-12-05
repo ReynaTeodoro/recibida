@@ -267,7 +267,7 @@ footer .cuando{font:400 clamp(15px,1.6vw,19px) Silkscreen,monospace;color:var(--
 @media(max-width:900px){.agenda{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1100px){.stks .solo-xl{display:none}section .wrap > h2{max-width:calc(100% - 290px)}}
 @media(max-width:760px){.hero .wrap,.mapas,.form{grid-template-columns:minmax(0,1fr)}.album{max-width:440px}.stks .solo-ancho,.suelto.solo-ancho{display:none}.suelto.abajo-der{right:14px}.suelto.abajo-izq{left:14px}section .wrap > h2{max-width:calc(100% - 84px)}}
-@media(max-width:600px){.cta .btn{padding:14px 20px}.cuenta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cuenta div{min-width:0}.cuenta div:last-child{grid-column:1/-1}}
+@media(max-width:600px){.cta .btn{padding:14px 20px}.cuenta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.cuenta div{padding:10px 4px 8px}.cuenta b{font-size:26px}.cuenta div{min-width:0}.cuenta div:last-child{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.risas img,.risa h2 span{animation:none}.stk,.foto,.banderines,.bailan img,.pista{animation:none}.cinta div{animation:none;padding-left:16px}.btn,.pola,.foto > *{transition:none}}
 </style>
 </head>
@@ -282,7 +282,7 @@ footer .cuando{font:400 clamp(15px,1.6vw,19px) Silkscreen,monospace;color:var(--
     <div>
       <h1 id="titulo">Teoooooooooooooooooooo<em>se recibe</em></h1>
       <p class="lead" id="lead"></p>
-      <div class="cuenta" id="cuenta" aria-live="polite"></div>
+      <div class="cuenta" id="cuenta"></div>
       <div class="cta">
         <a class="btn blanco" href="#anotate">Me anoto</a>
         <a class="btn borde" href="#muro">Ver el muro</a>
@@ -425,7 +425,7 @@ const gifOk = u => typeof u === "string" && u.length <= 1000 && (/^https:\/\/[^\
 document.title = C.nombre + " se recibe";
 $("#titulo").innerHTML = esc(C.nombre) + "<em>se recibe</em>";
 $("#pie").textContent = "Gracias por bancar a " + C.nombre;
-$("#lead").textContent = (C.carrera ? C.carrera + ". " : "") + "Presentación de tesis a las 18, huevazo y caravana a la salida, Malbec a las 20:30 y después joda hasta que el cuerpo aguante.";
+$("#lead").textContent = (C.carrera ? C.carrera + ". " : "") + "Presentación de tesis a las 18, huevazo y caravana a la salida, Malbec a las 20:30 y después joda.";
 $("#cinta").innerHTML = Array.from({length: Math.max(2, Math.ceil(8 / C.cinta.length))}, () => C.cinta).flat().map(g => "<span>" + esc(g) + "</span>").map((g, i) => i ? (IMGS.length ? `<img src="${esc(IMGS[(i * 5) % IMGS.length])}" alt="" loading="lazy">` : "<i>■</i>") + g : g).join("");
 
 /* ---------- collage de fotos ---------- */
@@ -544,10 +544,10 @@ function cuenta() {
   if (isNaN(t)) { el.innerHTML = ""; return; }
   const f = new Date(C.fecha + "T12:00:00").toLocaleDateString("es-AR", {weekday:"long", day:"numeric", month:"long"});
   if (t <= 0) { el.innerHTML = `<div><b>¡HOY!</b><small>${esc(f)}</small></div>`; return; }
-  const d = Math.floor(t/864e5), h = Math.floor(t/36e5)%24, m = Math.floor(t/6e4)%60;
-  el.innerHTML = [[d,"días"],[h,"horas"],[m,"minutos"]].map(([n,l]) => `<div><b>${n}</b><small>${l}</small></div>`).join("") + `<div><b>18:00</b><small>${esc(f)}</small></div>`;
+  const d = Math.floor(t/864e5), h = Math.floor(t/36e5)%24, m = Math.floor(t/6e4)%60, sg = Math.floor(t/1e3)%60, dos = n => String(n).padStart(2, "0");
+  el.innerHTML = [[d,"días"],[dos(h),"horas"],[dos(m),"minutos"],[dos(sg),"segundos"]].map(([n,l]) => `<div><b>${n}</b><small>${l}</small></div>`).join("") + `<div><b>18:00</b><small>${esc(f)}</small></div>`;
 }
-cuenta(); setInterval(cuenta, 30000);
+cuenta(); setInterval(cuenta, 1000);
 
 /* ---------- mapas ---------- */
 $("#mapasGrid").innerHTML = Object.entries(C.lugares).map(([k, l]) => {
