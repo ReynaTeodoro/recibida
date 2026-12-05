@@ -30,7 +30,8 @@ Si abrís `index.html` con doble clic en vez de usar `servir.js`, las imágenes 
    - `fiesta`: también bailan en el pie de la página.
    - `enojad`: aparece cuando alguien borra su respuesta.
    - `grito` (o si no, `moo`): aparece cuando el muro está vacío.
-   - En cada evento de `CONFIG.eventos`, `gusto: "palabra"` pega en la tarjeta la imagen que tenga esa palabra (ahora: `tesis` → Raffer con la compu, `furret` → caravana, `slowpoke` → después de Malbec, ni idea).
+   - En cada evento de `CONFIG.eventos`, `gusto: "palabra"` pega en la tarjeta la imagen que tenga esa palabra (ahora: `kevin` → presentación de tesis, `peluqueria` → huevos y caravana, `slowpoke` → Malbec).
+   - `kevin`: Kevin aparece **solo** en la tarjeta de la presentación de tesis, en ningún otro lado de la página.
 5. Actualizá la lista:
    - Si hacés `git commit`, se actualiza sola.
    - Si no, corré `node gustos.js`.
@@ -54,7 +55,7 @@ Sin esto la página funciona en **modo prueba**: cada persona ve solo lo que car
 ## GIFs en el muro (KLIPY)
 
 1. Entrá a https://partner.klipy.com, creá una cuenta y en **API Keys** tocá **Create Key** (es gratis).
-2. Copiá la clave en `CONFIG.klipyKey`.
+2. Copiá la clave en `CONFIG.klipyKey` (ya está puesta). Es pública a propósito: KLIPY la usa desde el navegador.
 
 En el formulario aparecen dos pestañas: **Subir foto** o **Elegir GIF**. Sin clave de KLIPY, **Elegir GIF** muestra los gifs de tu carpeta `gustos/`; con la clave, busca en todo KLIPY. Elegir una saca la otra. Si ya habías corrido `supabase.sql` antes, corrélo de nuevo para que la base acepte los gifs de KLIPY.
 

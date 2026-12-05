@@ -36,7 +36,7 @@ window.CONFIG = {
   // Palabras de la cinta que corre:
   cinta: ["Ingeniero Teoooooooooooooooooooooooooooooooooooo"],
   // Clave de KLIPY para buscar gifs en el muro (gratis en partner.klipy.com > API Keys). Vacío = sin gifs.
-  klipyKey: "",
+  klipyKey: "HCtEsFRx5VuAXbEW9WHHB6dHT3CY7IATPWGthOgXPH8lIBUhKtEuYFqOk95FsakU",
   // Supabase (ver LEEME.md). Vacío = modo prueba, los datos quedan solo en este navegador.
   supabaseUrl: "",
   supabaseKey: ""
@@ -74,9 +74,6 @@ a{color:inherit}
 .cuenta b{display:block;font:400 30px/1 Silkscreen,monospace;color:#fff}
 .cuenta small{font-size:13px;color:var(--cielo)}
 .cta{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.kevin{height:clamp(90px,9vw,130px);width:auto;margin:-20px 0 -20px 6px;transform-origin:50% 90%;animation:saluda 1.6s ease-in-out infinite;cursor:zoom-in;filter:drop-shadow(0 10px 14px rgba(5,15,60,.45))}
-@keyframes saluda{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-6px)}}
-.kevin:is(:hover,.grande){animation-play-state:paused;transform:scale(1.6)}
 .hstk{position:absolute;z-index:1}
 .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:14px 26px;font:800 17px Outfit,sans-serif;cursor:pointer;text-decoration:none;transition:transform .12s}
 .btn:hover{transform:translateY(-2px)}
@@ -227,7 +224,7 @@ input:focus,textarea:focus{outline:none;border-color:var(--azul);box-shadow:0 0 
 .msg.ok{color:var(--azul)}
 
 /* muro: hoja cuadriculada */
-.muroband{background-color:#f7fbff;background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);background-size:24px 24px;border-top:6px solid var(--azul)}
+.muroband{position:relative;overflow-x:clip;background-color:#f7fbff;background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);background-size:24px 24px;border-top:6px solid var(--azul)}
 .filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
 .filtros button{border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:999px;padding:8px 16px;font:700 15px Outfit,sans-serif;cursor:pointer}
 .filtros button[aria-pressed=true]{background:var(--azul);color:#fff}
@@ -268,8 +265,8 @@ footer .cuando{font:400 clamp(15px,1.6vw,19px) Silkscreen,monospace;color:var(--
 @media(max-width:900px){.agenda{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:1100px){.stks .solo-xl{display:none}section .wrap > h2{max-width:calc(100% - 290px)}}
 @media(max-width:760px){.hero .wrap,.mapas,.form{grid-template-columns:minmax(0,1fr)}.album{max-width:440px}.stks .solo-ancho,.suelto.solo-ancho{display:none}.suelto.abajo-der{right:14px}.suelto.abajo-izq{left:14px}section .wrap > h2{max-width:calc(100% - 84px)}}
-@media(max-width:600px){.kevin{height:64px;margin:-8px 0}.cta .btn{padding:14px 20px}.cuenta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cuenta div{min-width:0}.cuenta div:last-child{grid-column:1/-1}}
-@media(prefers-reduced-motion:reduce){.kevin{animation:none}.risas img,.risa h2 span{animation:none}.stk,.foto,.banderines,.bailan img,.pista{animation:none}.cinta div{animation:none;padding-left:16px}.btn,.pola,.foto > *{transition:none}}
+@media(max-width:600px){.cta .btn{padding:14px 20px}.cuenta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cuenta div{min-width:0}.cuenta div:last-child{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.risas img,.risa h2 span{animation:none}.stk,.foto,.banderines,.bailan img,.pista{animation:none}.cinta div{animation:none;padding-left:16px}.btn,.pola,.foto > *{transition:none}}
 </style>
 </head>
 <body>
@@ -287,7 +284,6 @@ footer .cuando{font:400 clamp(15px,1.6vw,19px) Silkscreen,monospace;color:var(--
       <div class="cta">
         <a class="btn blanco" href="#anotate">Me anoto</a>
         <a class="btn borde" href="#muro">Ver el muro</a>
-        <img class="kevin" id="kevin" alt="" hidden>
       </div>
     </div>
     <div class="album" id="album" aria-label="Cosas que me gustan"></div>
@@ -408,12 +404,14 @@ const LISTA = Array.isArray(window.GUSTOS) ? window.GUSTOS.filter(u => typeof u 
 const esAudio = u => /\.(mp3|ogg|wav|m4a)$/i.test(u);
 const esRisa = u => /^gustos\/laugh\//i.test(u);                       // gustos/laugh/: solo para el chiste del muro obligatorio
 const RISA = LISTA.filter(u => esRisa(u) && !esAudio(u)), RISA_AUDIO = LISTA.find(u => esRisa(u) && esAudio(u)) || "";
-const TODOS = LISTA.filter(u => !esRisa(u) && !esAudio(u));
+const esKevin = u => /kevin/i.test(u);                                 // Kevin: solo en la tarjeta de la tesis
+const KEVIN = LISTA.find(u => esKevin(u) && !esAudio(u)) || "";
+const TODOS = LISTA.filter(u => !esRisa(u) && !esAudio(u) && !esKevin(u));
 const esVideo = u => /\.(mp4|webm)$/i.test(u);
 const GUSTOS = TODOS.filter(u => !u.slice(7).includes("/"));          // los de gustos/ directo: el collage sale de acá
 const DE_CARPETAS = TODOS.filter(u => u.slice(7).includes("/"));      // los de subcarpetas (gustos/Raffer/...): sueltos por la página
 const minus = u => { try { return decodeURIComponent(u).toLowerCase(); } catch { return u.toLowerCase(); } };
-const buscarGusto = palabra => TODOS.find(u => !esVideo(u) && minus(u).includes(palabra)) || "";
+const buscarGusto = palabra => palabra === "kevin" ? KEVIN : TODOS.find(u => !esVideo(u) && minus(u).includes(palabra)) || "";
 const IMGS = TODOS.filter(u => !esVideo(u));
 const reducir = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const todosLos = palabra => TODOS.filter(u => !esVideo(u) && minus(u).includes(palabra));
@@ -440,8 +438,6 @@ $("#album").innerHTML = GUSTOS.slice(0, SLOTS.length).map((src, i) => {
 }).join("");
 $("#album").querySelectorAll("img,video").forEach(m => m.addEventListener("error", () => m.closest("figure").remove()));
 
-/* Kevin saluda al lado de los botones */
-{ const k = buscarGusto("kevin"); if (k) { $("#kevin").src = k; $("#kevin").hidden = false; $("#kevin").classList.add("zoom"); } }
 
 /* en pantallas anchas, stickers en los costados de la portada (también van cambiando) */
 function ponerHero() {
@@ -855,7 +851,7 @@ document.addEventListener("click", e => {
 });
 
 /* ---------- agrandar imágenes al tocarlas (en el celular no hay hover) ---------- */
-const ZOOM = ".stk, .foto, .pega, .kevin, .fila span, .bailan span, .msg img, .vacio img, .pola img";
+const ZOOM = ".stk, .foto, .pega, .fila span, .bailan span, .msg img, .vacio img, .pola img";
 const tactil = matchMedia("(hover: none)");
 document.addEventListener("click", e => {
   const z = tactil.matches ? e.target.closest(ZOOM) : null;
