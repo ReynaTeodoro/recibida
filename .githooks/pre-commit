@@ -1,0 +1,6 @@
+#!/bin/sh
+# Antes de cada commit, actualiza la lista de gustos/ y la suma al commit.
+if command -v node >/dev/null 2>&1; then
+  node gustos.js >/dev/null && git add gustos/lista.js
+fi
+exit 0

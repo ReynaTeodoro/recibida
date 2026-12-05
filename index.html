@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Teo se recibe</title>
+<meta name="description" content="Anotate a la presentación de tesis, la tirada de huevos y caravana, y la joda en Malbec.">
+<meta name="theme-color" content="#1a3fd6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Outfit:wght@400;600;800&family=Gochi+Hand&family=Silkscreen&display=swap">
+<script>
+/* =====================================================================
+   CONFIGURACIÓN — cambiá solo esto
+   ===================================================================== */
+window.CONFIG = {
+  nombre: "Teo",
+  carrera: "",                 // ej: "Ingeniería en Sistemas" (opcional)
+  fecha: "2026-12-17",         // día de la presentación, formato "AAAA-MM-DD"
+  // direccion: el texto que se ve. mapa: lo que se busca en el mapa (coordenadas = pin exacto). link: botón "Cómo llegar".
+  lugares: {
+    facu:   { nombre: "UTN Córdoba", direccion: "Maestro López esq. Cruz Roja Argentina, Ciudad Universitaria",
+              mapa: "-31.4424266,-64.1932754", link: "https://maps.app.goo.gl/68nduJdMzRyfaYME8" },
+    malbec: { nombre: "Malbec", direccion: "Independencia 1080, Nueva Córdoba",
+              mapa: "-31.4281982,-64.1892979", link: "https://maps.app.goo.gl/Vt6KD4q1Qpy3EWvB9" }
+  },
+  eventos: [
+    { id: "tesis",  titulo: "Presentación de tesis", hora: "18:00", lugar: "facu",
+      texto: "Vení a bancarme mientras defiendo. Silencio en la sala, aplausos al final." },
+    { id: "huevos", titulo: "Tirada de huevos y caravana", hora: "Al salir", lugar: "facu",
+      texto: "Huevos, harina, papel picado, lo que traigas. Después caravana a bocinazo limpio hasta Malbec." },
+    { id: "malbec", titulo: "Malbec y después joda", hora: "20:30", lugar: "malbec",
+      texto: "Mesa reservada a las 20:30. Después salimos de joda a un lugar sorpresa (ni yo sé todavía)." }
+  ],
+  // Las fotos y gifs salen de la carpeta gustos/ (ver LEEME.md). Las primeras 6 van al collage de arriba.
+  // Palabras de la cinta que corre:
+  cinta: ["Moo Deng", "el gatito HUH", "Minecraft", "el azul", "me recibo", "huevazo", "Malbec", "caravana"],
+  // Clave de GIPHY para buscar gifs en el muro (gratis en developers.giphy.com). Vacío = sin gifs.
+  giphyKey: "",
+  // Supabase (ver LEEME.md). Vacío = modo prueba, los datos quedan solo en este navegador.
+  supabaseUrl: "",
+  supabaseKey: ""
+};
+</script>
+<style>
+/* VOICE occasion: fiesta de recibida, alegre y cariñosa
+   IDEA un álbum de fotos pegadas sobre hoja cuadriculada azul de facultad
+   PICTURE collage de fotos reales (Moo Deng, Minecraft, gato HUH) como stickers con borde blanco en el hero
+   COLOUR cobalto #1a3fd6 domina, noche #0a1745, celeste #9fd2ff, hielo #eef5ff, rosa Moo Deng #ff6fae de acento
+   TYPE Unbounded + Outfit, Gochi Hand para lo escrito a mano, Silkscreen para guiños de Minecraft
+   LAYOUT hero cobalto: título a la izquierda, collage a la derecha; en celular título, collage, botones */
+:root{color-scheme:light;--azul:#1a3fd6;--azul2:#1230a8;--noche:#0a1745;--cielo:#9fd2ff;--hielo:#eef5ff;--pop:#ff6fae;--linea:#c9dcff;--gris:#4a5a86}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{position:relative;background:var(--hielo);color:var(--noche);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Outfit,sans-serif;font-weight:800;line-height:1.05;letter-spacing:-.02em;margin:0}
+.band{padding-block:clamp(36px,5vw,76px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1200px;margin:0 auto}
+a{color:inherit}
+.demo{background:var(--noche);color:var(--cielo);text-align:center;font-size:14px;padding:8px 16px}
+
+/* hero */
+.hero{background:var(--azul);color:#fff;position:relative;overflow:hidden;padding-top:calc(env(safe-area-inset-top,0px) + clamp(32px,5vw,72px));padding-bottom:clamp(56px,6vw,96px)}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.08) 1px,transparent 1px);background-size:28px 28px;pointer-events:none}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(48px,7.4vw,96px)}
+.hero h1 em{font-style:normal;display:block;color:var(--cielo)}
+.hero .lead{font-size:clamp(17px,1.8vw,20px);max-width:32em;margin:20px 0 24px;color:#dfe9ff}
+.cuenta{display:flex;flex-wrap:wrap;gap:8px}
+.cuenta div{background:var(--azul2);border:2px solid rgba(255,255,255,.25);border-radius:12px;padding:10px 14px 8px;min-width:80px;text-align:center}
+.cuenta b{display:block;font:400 30px/1 Silkscreen,monospace;color:#fff}
+.cuenta small{font-size:13px;color:var(--cielo)}
+.cta{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:14px 26px;font:800 17px Outfit,sans-serif;cursor:pointer;text-decoration:none;transition:transform .12s}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px)}
+.btn.blanco{background:#fff;color:var(--azul);box-shadow:0 5px 0 var(--noche)}
+.btn.borde{background:transparent;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.btn.azul{background:var(--azul);color:#fff;box-shadow:0 5px 0 var(--noche)}
+.btn.chico{background:transparent;color:var(--azul);box-shadow:inset 0 0 0 2px var(--azul);padding:9px 18px;font-size:15px}
+
+/* collage de fotos */
+.album{position:relative;aspect-ratio:1/1;max-width:560px;width:100%;justify-self:center}
+.foto{position:absolute;margin:0;background:#fff;padding:8px 8px 10px;border-radius:16px;box-shadow:0 14px 28px -10px rgba(5,15,60,.6);transform:rotate(var(--r));transition:transform .25s}
+.foto:hover{transform:rotate(0) scale(1.04);z-index:5}
+.foto img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px;background:var(--linea)}
+.foto figcaption{position:absolute;left:14px;bottom:-14px;background:var(--pop);color:#fff;font:22px/1 "Gochi Hand",cursive;padding:6px 12px 7px;border-radius:999px;transform:rotate(-3deg);white-space:nowrap}
+.foto.der figcaption{left:auto;right:14px;transform:rotate(3deg)}
+.foto img[src*="creeper"]{object-position:center 20%}
+
+.wrap{position:relative}
+.stks{position:absolute;top:-8px;right:0;display:flex;gap:12px;pointer-events:none}
+.stk{display:block;background:#fff;padding:5px;border-radius:14px;box-shadow:0 10px 20px -8px rgba(5,15,60,.55);transform:rotate(var(--r));animation:flota 4.5s ease-in-out infinite alternate;animation-delay:var(--d)}
+.stks .stk{width:clamp(70px,9vw,124px);height:clamp(70px,9vw,124px)}
+.stk img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px}
+.deco{position:absolute;top:0;left:0;width:100%;height:0;overflow:hidden;pointer-events:none;z-index:30}
+.deco .stk{position:absolute}
+@keyframes flota{from{transform:translateY(-5px) rotate(var(--r))}to{transform:translateY(5px) rotate(calc(var(--r) + 4deg))}}
+section .wrap > h2{max-width:calc(100% - 290px)}
+.cinta{background:var(--noche);color:#fff;overflow:hidden;white-space:nowrap;font:400 18px Silkscreen,monospace;padding:12px 0}
+.cinta div{display:inline-block;animation:tick 34s linear infinite;padding-left:100%}
+.cinta span{margin:0 18px}
+.cinta i{font-style:normal;color:var(--pop)}
+@keyframes tick{to{transform:translateX(-100%)}}
+
+/* secciones */
+h2{font-size:clamp(32px,4.6vw,52px);color:var(--azul);margin-bottom:10px}
+.sub{font-size:18px;margin:0 0 30px;max-width:40em;color:var(--gris)}
+.agenda{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.ev{background:#fff;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 0 var(--linea),0 18px 30px -18px rgba(10,23,69,.35)}
+.ev .top{background:var(--azul);color:#fff;padding:20px 22px 18px}
+.ev:nth-child(2) .top{background:var(--noche)}
+.ev:nth-child(3) .top{background:#3a8dff}
+.ev .hora{font:400 40px/1 Silkscreen,monospace;white-space:nowrap}
+.ev h3{font-size:20px;margin-top:8px}
+.ev .cuerpo{padding:18px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.ev p{margin:0}
+.ev .donde{font-size:14px;font-weight:700;color:var(--azul)}
+.ev .van{margin-top:auto;padding-top:14px;border-top:2px dashed var(--linea)}
+.ev .van b{font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{background:var(--hielo);color:var(--azul2);border-radius:999px;padding:3px 10px;font-size:14px;font-weight:700}
+.chip.mas{background:var(--pop);color:#fff}
+
+.mapas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.mapa{background:#fff;border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 0 var(--linea),0 18px 30px -18px rgba(10,23,69,.35)}
+.mapa iframe{border:0;width:100%;height:300px;display:block;background:var(--linea)}
+.mapa .info{padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.mapa h3{font-size:22px;color:var(--azul)}
+.mapa .dir{font-size:15px;color:var(--gris)}
+
+/* formulario */
+.anotate{background:var(--cielo)}
+.anotate h2{color:var(--noche)}
+.anotate .sub{color:var(--noche)}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;background:#fff;border-radius:28px;padding:clamp(20px,3vw,38px);box-shadow:0 24px 40px -24px rgba(10,23,69,.5)}
+label.t,.t{display:block;font-weight:800;margin-bottom:6px}
+input[type=text],textarea{width:100%;font:16px Outfit,sans-serif;padding:12px 14px;border:2px solid var(--linea);border-radius:14px;background:var(--hielo);color:var(--noche)}
+textarea{min-height:120px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--azul);box-shadow:0 0 0 4px rgba(26,63,214,.18)}
+.campo{margin-bottom:18px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;border:2px solid var(--linea);border-radius:16px;padding:12px 14px;cursor:pointer;background:var(--hielo);transition:background .15s,border-color .15s}
+.opt:hover{border-color:var(--azul)}
+.opt input{width:22px;height:22px;accent-color:#fff;flex:none}
+.opt:has(input:checked){background:var(--azul);border-color:var(--azul);color:#fff}
+.opt b{display:block}
+.opt small{font-size:14px;opacity:.85}
+.subir{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.subir img{width:84px;height:84px;object-fit:cover;border-radius:12px}
+.subir input{font-size:15px;max-width:100%}
+.gifbar{display:flex;gap:8px}
+.gifbar input{flex:1}
+.gifs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;max-height:280px;overflow-y:auto;margin-top:10px}
+.gifs button{padding:0;border:0;border-radius:10px;overflow:hidden;cursor:pointer;background:var(--linea);aspect-ratio:1}
+.gifs button:hover,.gifs button:focus-visible{outline:3px solid var(--pop)}
+.gifs button img{width:100%;height:100%;object-fit:cover;display:block}
+.gifs p{grid-column:1/-1;margin:6px 0;color:var(--gris)}
+.gifsel{display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.gifsel img{height:96px;max-width:100%;border-radius:10px}
+.giphy{font:12px Silkscreen,monospace;color:var(--gris);margin-top:8px}
+.cc{font-size:13px;color:var(--gris);text-align:right}
+.acciones{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.msg{font-weight:700;min-height:1.5em;display:flex;align-items:center;gap:12px}
+.msg img{width:72px;height:72px;object-fit:cover;border-radius:12px;flex:none}
+.msg.err{color:#d61f63}
+.msg.ok{color:var(--azul)}
+
+/* muro: hoja cuadriculada */
+.muroband{background-color:#f7fbff;background-image:linear-gradient(var(--linea) 1px,transparent 1px),linear-gradient(90deg,var(--linea) 1px,transparent 1px);background-size:24px 24px;border-top:6px solid var(--azul)}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.filtros button{border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:999px;padding:8px 16px;font:700 15px Outfit,sans-serif;cursor:pointer}
+.filtros button[aria-pressed=true]{background:var(--azul);color:#fff}
+.muro{columns:4 230px;column-gap:24px}
+.pola{break-inside:avoid;background:#fff;padding:12px 12px 16px;margin:0 0 28px;box-shadow:0 2px 0 rgba(10,23,69,.08),0 12px 22px -10px rgba(10,23,69,.4);position:relative;transform:rotate(var(--r));transition:transform .2s;border-radius:6px}
+.pola:hover{transform:rotate(0) scale(1.03);z-index:2}
+.pola::before{content:"";position:absolute;top:-12px;left:50%;width:92px;height:26px;transform:translateX(-50%) rotate(var(--t));background:color-mix(in srgb,var(--tape) 75%,transparent)}
+.pola img{width:100%;display:block;background:var(--linea);border-radius:3px}
+.pola .nota{background:var(--c);color:var(--noche);padding:22px 16px;font:24px/1.25 "Gochi Hand",cursive;overflow-wrap:anywhere;min-height:120px;display:flex;align-items:center;border-radius:3px}
+.pola img + img{margin-top:8px}
+.pola .txt{font:20px/1.3 "Gochi Hand",cursive;margin:10px 2px 0;overflow-wrap:anywhere}
+.pola .quien{font:800 17px Outfit,sans-serif;margin-top:10px;overflow-wrap:anywhere}
+.pola .tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.pola .tags span{font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--hielo);color:var(--azul2)}
+.pola .vos{position:absolute;top:8px;right:8px;background:var(--pop);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:2px 10px}
+.vacio{background:#fff;border-radius:24px;padding:32px 24px;text-align:center;max-width:520px;margin:0 auto;box-shadow:0 18px 30px -18px rgba(10,23,69,.35)}
+.vacio img{width:180px;height:140px;object-fit:cover;border-radius:16px;margin-bottom:14px}
+.vacio p{font-size:18px;margin:8px 0 18px;color:var(--gris)}
+
+footer{background:var(--noche);color:var(--cielo);text-align:center;font-size:15px}
+footer b{font:800 clamp(24px,3vw,32px)/1.1 Unbounded,sans-serif;color:#fff;display:block;margin-bottom:8px}
+footer .creditos{margin-top:22px;font-size:13px;color:#8ea3d9}
+#confeti{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+
+@media(max-width:900px){.agenda{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.hero .wrap,.mapas,.form{grid-template-columns:minmax(0,1fr)}.album{max-width:440px}.stks .solo-ancho{display:none}section .wrap > h2{max-width:calc(100% - 84px)}}
+@media(max-width:600px){.cuenta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.cuenta div{min-width:0}.cuenta div:last-child{grid-column:1/-1}.foto figcaption{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.stk{animation:none}.cinta div{animation:none;padding-left:16px}.btn,.pola,.foto{transition:none}}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden>Modo prueba: lo que cargues queda solo en este navegador. Configurá Supabase para que todos vean el muro.</div>
+
+<header class="hero band">
+  <div class="wrap">
+    <div>
+      <h1 id="titulo">Teo<em>se recibe</em></h1>
+      <p class="lead" id="lead"></p>
+      <div class="cuenta" id="cuenta" aria-live="polite"></div>
+      <div class="cta">
+        <a class="btn blanco" href="#anotate">Me anoto</a>
+        <a class="btn borde" href="#muro">Ver el muro</a>
+      </div>
+    </div>
+    <div class="album" id="album" aria-label="Cosas que me gustan"></div>
+  </div>
+</header>
+
+<div class="cinta" aria-hidden="true"><div id="cinta"></div></div>
+
+<section class="band" id="agenda">
+  <div class="wrap">
+    <h2>El plan</h2>
+    <p class="sub">Tres paradas el jueves. Anotate a las que puedas, con una ya me hacés feliz.</p>
+    <div class="agenda" id="eventos"></div>
+  </div>
+</section>
+
+<section class="band" id="mapas" style="padding-top:0">
+  <div class="wrap">
+    <h2>Cómo llegar</h2>
+    <div class="mapas" id="mapasGrid"></div>
+  </div>
+</section>
+
+<section class="band anotate" id="anotate">
+  <div class="wrap">
+    <h2 id="formTitulo">Anotate</h2>
+    <p class="sub">Poné tu nombre, marcá a qué vas y dejá algo para el muro: un mensaje, una foto, un recuerdo vergonzoso.</p>
+    <form class="form" id="form" novalidate>
+      <div>
+        <div class="campo">
+          <label class="t" for="nombre">Tu nombre</label>
+          <input type="text" id="nombre" maxlength="60" autocomplete="name" placeholder="Como te conozco yo" required>
+        </div>
+        <div class="campo">
+          <span class="t">¿A qué vas?</span>
+          <div class="opts" id="opts"></div>
+        </div>
+      </div>
+      <div>
+        <div class="campo">
+          <label class="t" for="mensaje">Mensaje para el muro <span style="font-weight:400">(opcional)</span></label>
+          <textarea id="mensaje" maxlength="500" placeholder="Felicitaciones, una anécdota, una amenaza con huevos..."></textarea>
+          <div class="cc" id="cc">0 / 500</div>
+        </div>
+        <div class="campo">
+          <label class="t" for="foto">Foto <span style="font-weight:400">(opcional)</span></label>
+          <div class="subir">
+            <img id="prev" alt="Vista previa de tu foto" hidden>
+            <input type="file" id="foto" accept="image/*">
+            <button type="button" class="btn chico" id="sinFoto" hidden>Quitar foto</button>
+          </div>
+        </div>
+        <div class="campo" id="gifCampo" hidden>
+          <label class="t" for="gifQ">GIF <span style="font-weight:400">(opcional)</span></label>
+          <div class="gifbar"><input type="text" id="gifQ" placeholder="moo deng, huh cat, felicitaciones..." autocomplete="off" enterkeyhint="search"><button type="button" class="btn chico" id="gifBuscar">Buscar</button></div>
+          <div class="gifsel" id="gifSel" hidden><img alt="GIF elegido"><button type="button" class="btn chico" id="gifQuitar">Quitar GIF</button></div>
+          <div class="gifs" id="gifs" hidden></div>
+          <div class="giphy">Powered by GIPHY</div>
+        </div>
+        <div class="acciones">
+          <button class="btn azul" id="enviar" type="submit">Anotarme</button>
+          <button class="btn chico" id="borrar" type="button" hidden>Borrar mi respuesta</button>
+        </div>
+        <p class="msg" id="msg" role="status"></p>
+      </div>
+    </form>
+  </div>
+</section>
+
+<section class="band muroband" id="muro">
+  <div class="wrap">
+    <h2>El muro</h2>
+    <p class="sub" id="muroSub">Todos los que se anotaron, con sus mensajes y fotos.</p>
+    <div class="filtros" id="filtros" role="group" aria-label="Filtrar por evento"></div>
+    <div class="muro" id="muroGrid"></div>
+  </div>
+</section>
+
+<footer class="band">
+  <b id="pie">Nos vemos el jueves</b>
+  Traé huevos, traé ganas, traé abrigo para la caravana.
+  <div class="creditos">Fotos de Moo Deng: <a href="https://commons.wikimedia.org/wiki/File:Moo_deng_%E0%B8%AB%E0%B8%A1%E0%B8%B9%E0%B9%80%E0%B8%94%E0%B9%89%E0%B8%87_(2024-09-10)_-_img_01.jpg" target="_blank" rel="noopener">MGR Online</a>, CC BY 3.0. Capturas de Minecraft: <a href="https://commons.wikimedia.org/wiki/File:Minecraft_Beta_1.8.1_Gameplay_Screenshot.png" target="_blank" rel="noopener">Xbox México</a>, CC BY 3.0. Vía Wikimedia Commons.</div>
+</footer>
+
+<canvas id="confeti" hidden></canvas>
+
+<script src="gustos/lista.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const C = window.CONFIG;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const EV = Object.fromEntries(C.eventos.map(e => [e.id, e]));
+const NOTAS = ["#cfe6ff","#ffd6ea","#d9f2ff","#e3e0ff","#c9f0e6","#fff3c4"];
+const CINTAS = ["#9fd2ff","#ff9fcb","#b8c7ff","#8fe3ff"];
+const hash = s => { let h = 7; for (const ch of String(s)) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h; };
+const store = { get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } } };
+const GUSTOS = Array.isArray(window.GUSTOS) ? window.GUSTOS.filter(u => typeof u === "string" && /^gustos\//.test(u)) : [];
+const buscarGusto = palabra => GUSTOS.find(u => u.toLowerCase().includes(palabra)) || "";
+const nombreDe = u => { let n = u.replace(/^.*\//, "").replace(/\.[^.]+$/, ""); try { n = decodeURIComponent(n); } catch {} return n.replace(/^\d+[-_ ]*/, "").replace(/[-_]+/g, " ").trim(); };
+const gifOk = u => typeof u === "string" && /^https:\/\/(media\d*|i)\.giphy\.com\//.test(u);
+
+/* ---------- textos fijos ---------- */
+document.title = C.nombre + " se recibe";
+$("#titulo").innerHTML = esc(C.nombre) + "<em>se recibe</em>";
+$("#pie").textContent = "Gracias por bancar a " + C.nombre;
+$("#lead").textContent = (C.carrera ? C.carrera + ". " : "") + "Presentación de tesis a las 18, huevazo y caravana a la salida, Malbec a las 20:30 y después joda hasta que el cuerpo aguante.";
+$("#cinta").innerHTML = [...C.cinta, ...C.cinta].map(g => "<span>" + esc(g) + "</span>").join("<i>■</i>");
+
+/* ---------- collage de fotos ---------- */
+const SLOTS = [ // left, top, width, height (en % del cuadro), rotación, cartel a la derecha
+  [0, 6, 60, 46, -5, 0], [46, 0, 52, 34, 6, 1], [44, 42, 54, 40, -3, 1], [6, 56, 26, 40, 5, 0], [26, 66, 30, 30, 8, 0], [72, 80, 26, 20, -8, 1]
+];
+$("#album").innerHTML = GUSTOS.slice(0, SLOTS.length).map((src, i) => {
+  const [l, t, w, h, r, der] = SLOTS[i];
+  const pixel = /minecraft|creeper/i.test(src) ? " pixel" : "";
+  return `<figure class="foto${pixel}${der ? " der" : ""}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%;--r:${r}deg;z-index:${i === 0 ? 3 : 1}">
+    <img src="${esc(src)}" alt="${esc(nombreDe(src))}"><figcaption>${esc(nombreDe(src))}</figcaption></figure>`;
+}).join("");
+$("#album").querySelectorAll("img").forEach(img => img.addEventListener("error", () => img.closest("figure").remove()));
+
+/* ---------- stickers de gustos alrededor de la página ---------- */
+let semilla = 7;
+const azar = () => (semilla = semilla * 16807 % 2147483647) / 2147483647;
+let turno = Math.min(SLOTS.length, GUSTOS.length) % Math.max(GUSTOS.length, 1);
+const siguiente = () => GUSTOS[(turno++) % GUSTOS.length];
+const sticker = (cls, estilo) => `<span class="stk ${cls}" style="${estilo};--r:${(azar() * 16 - 8).toFixed(1)}deg;--d:${(-azar() * 5).toFixed(1)}s"><img src="${esc(siguiente())}" alt="" loading="lazy"></span>`;
+if (GUSTOS.length) {
+  document.querySelectorAll("section .wrap > h2").forEach((h, i) => {
+    const caja = document.createElement("div"); caja.className = "stks"; caja.setAttribute("aria-hidden", "true");
+    caja.innerHTML = sticker("", "") + sticker("solo-ancho", "");
+    h.after(caja);
+  });
+}
+const deco = document.createElement("div"); deco.className = "deco"; deco.setAttribute("aria-hidden", "true"); document.body.appendChild(deco);
+let altoPrevio = 0, anchoPrevio = 0;
+function ponerCostados() {
+  const alto = document.body.offsetHeight, ancho = document.documentElement.clientWidth;
+  if (Math.abs(alto - altoPrevio) < 80 && ancho === anchoPrevio) return;
+  altoPrevio = alto; anchoPrevio = ancho; semilla = 99; turno = 0; deco.style.height = alto + "px";
+  const margen = $("#agenda .wrap").getBoundingClientRect().left;
+  if (!GUSTOS.length || margen < 44) { deco.innerHTML = ""; return; }
+  const w = Math.round(Math.min(160, margen * 2)), visible = margen - 10, ancho2 = deco.clientWidth;
+  const desde = $(".hero").offsetHeight + 140, html = [];
+  for (let y = desde, lado = 0; y < alto - 320; y += 420 + azar() * 120, lado ^= 1) {
+    html.push(sticker("costado", `top:${Math.round(y)}px;left:${lado ? ancho2 - visible : -(w - visible)}px;width:${w}px;height:${w}px`));
+  }
+  deco.innerHTML = html.join("");
+}
+let tCostados; const ro = new ResizeObserver(() => { clearTimeout(tCostados); tCostados = setTimeout(ponerCostados, 150); }); ro.observe(document.body);
+
+/* ---------- cuenta regresiva ---------- */
+function cuenta() {
+  const el = $("#cuenta");
+  if (!C.fecha) { el.innerHTML = '<div><b>18:00</b><small>fecha a confirmar</small></div>'; return; }
+  const t = new Date(C.fecha + "T18:00:00").getTime() - Date.now();
+  if (isNaN(t)) { el.innerHTML = ""; return; }
+  const f = new Date(C.fecha + "T12:00:00").toLocaleDateString("es-AR", {weekday:"long", day:"numeric", month:"long"});
+  if (t <= 0) { el.innerHTML = `<div><b>¡HOY!</b><small>${esc(f)}</small></div>`; return; }
+  const d = Math.floor(t/864e5), h = Math.floor(t/36e5)%24, m = Math.floor(t/6e4)%60;
+  el.innerHTML = [[d,"días"],[h,"horas"],[m,"minutos"]].map(([n,l]) => `<div><b>${n}</b><small>${l}</small></div>`).join("") + `<div><b>18:00</b><small>${esc(f)}</small></div>`;
+}
+cuenta(); setInterval(cuenta, 30000);
+
+/* ---------- mapas ---------- */
+$("#mapasGrid").innerHTML = Object.entries(C.lugares).map(([k, l]) => {
+  const q = encodeURIComponent(l.mapa || l.direccion);
+  const ir = /^https:\/\//.test(l.link || "") ? l.link : "https://www.google.com/maps/dir/?api=1&destination=" + q;
+  const cuando = C.eventos.filter(e => e.lugar === k).map(e => e.hora).join(" y ");
+  return `<article class="mapa"><iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Mapa de ${esc(l.nombre)}" src="https://www.google.com/maps?q=${q}&z=16&output=embed"></iframe>
+    <div class="info"><div><h3>${esc(l.nombre)}</h3><div class="dir">${esc(l.direccion)} · ${esc(cuando)}</div></div>
+    <a class="btn chico" href="${esc(ir)}" target="_blank" rel="noopener">Cómo llegar</a></div></article>`;
+}).join("");
+
+/* ---------- opciones del form ---------- */
+$("#opts").innerHTML = C.eventos.map(e => `<label class="opt"><input type="checkbox" name="ev" value="${esc(e.id)}"><span><b>${esc(e.titulo)}</b><small>${esc(e.hora)} · ${esc(C.lugares[e.lugar]?.nombre || "")}</small></span></label>`).join("");
+
+/* ---------- datos: Supabase o modo prueba ---------- */
+const usarSupa = !!(C.supabaseUrl && C.supabaseKey && window.supabase);
+const sb = usarSupa ? window.supabase.createClient(C.supabaseUrl, C.supabaseKey) : null;
+$("#demo").hidden = usarSupa;
+
+const api = usarSupa ? {
+  async list() {
+    const { data, error } = await sb.from("invitados").select("id,created_at,nombre,eventos,mensaje,foto_url,gif_url").order("created_at", {ascending: false});
+    if (error) throw error; return data;
+  },
+  async subirFoto(id, blob) {
+    const path = id + "/" + Date.now() + ".jpg";
+    const { error } = await sb.storage.from("fotos").upload(path, blob, {contentType: "image/jpeg", upsert: false});
+    if (error) throw error;
+    return sb.storage.from("fotos").getPublicUrl(path).data.publicUrl;
+  },
+  async save(r, clave) {
+    const { error } = await sb.rpc("anotarse", {p_id: r.id, p_clave: clave, p_nombre: r.nombre, p_eventos: r.eventos, p_mensaje: r.mensaje, p_foto_url: r.foto_url, p_gif_url: r.gif_url});
+    if (error) throw error;
+  },
+  async remove(id, clave) { const { error } = await sb.rpc("borrarme", {p_id: id, p_clave: clave}); if (error) throw error; },
+  subscribe(cb) {
+    sb.channel("muro").on("postgres_changes", {event: "*", schema: "public", table: "invitados"}, cb).subscribe();
+    setInterval(cb, 45000);
+  }
+} : {
+  async list() { return store.get("demo_invitados") || []; },
+  async subirFoto(id, blob) { return await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(fr.result); fr.readAsDataURL(blob); }); },
+  async save(r) {
+    const l = store.get("demo_invitados") || []; const i = l.findIndex(x => x.id === r.id);
+    if (i >= 0) l[i] = {...l[i], ...r}; else l.unshift({...r, created_at: new Date().toISOString()});
+    if (!store.set("demo_invitados", l)) throw new Error("El navegador no tiene lugar para guardar la foto en modo prueba.");
+  },
+  async remove(id) { store.set("demo_invitados", (store.get("demo_invitados") || []).filter(x => x.id !== id)); },
+  subscribe() {}
+};
+
+/* ---------- estado ---------- */
+let lista = [], filtro = "todos", fotoBlob = null, fotoBorrada = false, gifElegido = null;
+let yo = store.get("recibida_yo"); // {id, clave}
+const mio = () => yo && lista.find(x => x.id === yo.id);
+
+async function cargar() {
+  try { lista = await api.list() || []; render(); }
+  catch (e) { console.error(e); $("#muroGrid").innerHTML = '<div class="vacio"><h3>No se pudo cargar el muro</h3><p>Probá recargar en un ratito.</p></div>'; }
+}
+
+function render() {
+  $("#eventos").innerHTML = C.eventos.map(e => {
+    const van = lista.filter(x => (x.eventos || []).includes(e.id));
+    const max = 10;
+    return `<article class="ev"><div class="top"><div class="hora">${esc(e.hora)}</div><h3>${esc(e.titulo)}</h3></div>
+      <div class="cuerpo"><p>${esc(e.texto)}</p><div class="donde">${esc(C.lugares[e.lugar]?.nombre || "")}</div>
+      <div class="van"><b>${van.length ? van.length + (van.length === 1 ? " persona va" : " personas van") : "Todavía nadie, ¡estrenalo vos!"}</b>
+      <div class="chips">${van.slice(0, max).map(x => `<span class="chip">${esc(x.nombre)}</span>`).join("")}${van.length > max ? `<span class="chip mas">+${van.length - max}</span>` : ""}</div></div></div></article>`;
+  }).join("");
+
+  const n = id => id === "todos" ? lista.length : lista.filter(x => (x.eventos || []).includes(id)).length;
+  $("#filtros").innerHTML = [["todos", "Todos"], ...C.eventos.map(e => [e.id, e.titulo])].map(([id, t]) => `<button type="button" data-f="${esc(id)}" aria-pressed="${filtro === id}">${esc(t)} · ${n(id)}</button>`).join("");
+
+  const vis = lista.filter(x => filtro === "todos" || (x.eventos || []).includes(filtro));
+  $("#muroSub").textContent = lista.length ? `${lista.length} ${lista.length === 1 ? "persona anotada" : "personas anotadas"}, con sus mensajes y fotos.` : "Todos los que se anotaron, con sus mensajes y fotos.";
+  const moo = buscarGusto("moo"), huh = buscarGusto("huh");
+  $("#muroGrid").innerHTML = vis.length ? vis.map(x => {
+    const h = hash(x.id), r = ((h % 9) - 4) * .8, t = ((h >> 4) % 11) - 5;
+    const c = NOTAS[h % NOTAS.length], tape = CINTAS[(h >> 3) % CINTAS.length];
+    const foto = typeof x.foto_url === "string" && /^(https:\/\/|data:image\/)/.test(x.foto_url) ? x.foto_url : "";
+    const gif = gifOk(x.gif_url) ? x.gif_url : "";
+    const tags = (x.eventos || []).filter(id => EV[id]).map(id => `<span>${esc(EV[id].titulo)}</span>`).join("");
+    return `<figure class="pola" style="--r:${r}deg;--t:${t}deg;--c:${c};--tape:${tape}">
+      ${yo && yo.id === x.id ? '<span class="vos">vos</span>' : ""}
+      ${foto || gif ? `${foto ? `<img src="${esc(foto)}" alt="Foto de ${esc(x.nombre)}" loading="lazy">` : ""}${gif ? `<img src="${esc(gif)}" alt="GIF de ${esc(x.nombre)}" loading="lazy">` : ""}${x.mensaje ? `<p class="txt">${esc(x.mensaje)}</p>` : ""}`
+             : `<div class="nota">${esc(x.mensaje || "¡Voy!")}</div>`}
+      <figcaption class="quien">${esc(x.nombre)}</figcaption><div class="tags">${tags || "<span>Solo saluda</span>"}</div></figure>`;
+  }).join("") : `<div class="vacio" style="column-span:all">${(lista.length ? huh : moo) ? `<img src="${esc(lista.length ? huh : moo)}" alt="" onerror="this.remove()">` : ""}<h3>${lista.length ? "Nadie en este filtro todavía" : "El muro está vacío"}</h3><p>${lista.length ? "Probá con otro evento." : "Moo Deng está esperando la primera foto."}</p><a class="btn azul" href="#anotate">Me anoto</a></div>`;
+
+  const m = mio();
+  $("#borrar").hidden = !m;
+  $("#enviar").textContent = m ? "Guardar cambios" : "Anotarme";
+  $("#formTitulo").textContent = m ? "Ya te anotaste" : "Anotate";
+}
+
+function llenarForm() {
+  const m = mio(); if (!m) return;
+  $("#nombre").value = m.nombre || "";
+  $("#mensaje").value = m.mensaje || "";
+  $("#cc").textContent = $("#mensaje").value.length + " / 500";
+  document.querySelectorAll("input[name=ev]").forEach(i => i.checked = (m.eventos || []).includes(i.value));
+  if (m.foto_url) { $("#prev").src = m.foto_url; $("#prev").hidden = false; $("#sinFoto").hidden = false; }
+  elegirGif(gifOk(m.gif_url) ? m.gif_url : null);
+}
+
+/* ---------- GIPHY ---------- */
+if (C.giphyKey) $("#gifCampo").hidden = false;
+let gifTimer, gifPedido = 0, gifLista = [];
+function elegirGif(u) { gifElegido = u || null; $("#gifSel").hidden = !u; if (u) $("#gifSel img").src = u; }
+async function buscarGifs(q) {
+  const box = $("#gifs"), n = ++gifPedido; box.hidden = false;
+  box.innerHTML = "<p>Buscando...</p>";
+  const k = encodeURIComponent(C.giphyKey);
+  const url = q ? `https://api.giphy.com/v1/gifs/search?api_key=${k}&q=${encodeURIComponent(q)}&limit=24&rating=pg-13&lang=es`
+                : `https://api.giphy.com/v1/gifs/trending?api_key=${k}&limit=24&rating=pg-13`;
+  try {
+    const r = await fetch(url); if (!r.ok) throw new Error(r.status);
+    const j = await r.json(); if (n !== gifPedido) return;
+    gifLista = (j.data || []).map(g => ({ prev: g.images?.fixed_width_small?.url || g.images?.fixed_width?.url, full: g.images?.downsized?.url || g.images?.fixed_width?.url, alt: g.title || "GIF" }))
+      .filter(g => gifOk(g.prev) && gifOk(g.full));
+    box.innerHTML = gifLista.length ? gifLista.map((g, i) => `<button type="button" data-i="${i}" aria-label="${esc(g.alt)}"><img src="${esc(g.prev)}" alt="" loading="lazy"></button>`).join("")
+                                    : "<p>No encontré nada. Probá con otra palabra.</p>";
+  } catch { if (n === gifPedido) box.innerHTML = "<p>No se pudo conectar con GIPHY. Probá de nuevo.</p>"; }
+}
+$("#gifQ").addEventListener("input", e => { clearTimeout(gifTimer); gifTimer = setTimeout(() => buscarGifs(e.target.value.trim()), 450); });
+$("#gifQ").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); clearTimeout(gifTimer); buscarGifs(e.target.value.trim()); } });
+$("#gifQ").addEventListener("focus", () => { if ($("#gifs").hidden) buscarGifs($("#gifQ").value.trim()); });
+$("#gifBuscar").addEventListener("click", () => buscarGifs($("#gifQ").value.trim()));
+$("#gifs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; const g = gifLista[+b.dataset.i]; if (g) { elegirGif(g.full); $("#gifs").hidden = true; } });
+$("#gifQuitar").addEventListener("click", () => elegirGif(null));
+
+/* ---------- foto: achicar antes de subir ---------- */
+async function comprimir(file, max = 1400) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, mal) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => mal(new Error("formato")); i.src = url; });
+    const k = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const cv = document.createElement("canvas"); cv.width = Math.round(img.naturalWidth * k); cv.height = Math.round(img.naturalHeight * k);
+    cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+    return await new Promise(ok => cv.toBlob(ok, "image/jpeg", .82));
+  } finally { URL.revokeObjectURL(url); }
+}
+
+$("#foto").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  msg("Preparando la foto...");
+  try {
+    fotoBlob = await comprimir(f, usarSupa ? 1400 : 700); fotoBorrada = false;
+    $("#prev").src = URL.createObjectURL(fotoBlob); $("#prev").hidden = false; $("#sinFoto").hidden = false; msg("");
+  } catch { fotoBlob = null; e.target.value = ""; msg("No pude leer esa imagen. Probá con un JPG o PNG.", "err"); }
+});
+$("#sinFoto").addEventListener("click", () => { fotoBlob = null; fotoBorrada = true; $("#foto").value = ""; $("#prev").hidden = true; $("#sinFoto").hidden = true; });
+$("#mensaje").addEventListener("input", e => $("#cc").textContent = e.target.value.length + " / 500");
+
+function msg(t, tipo) {
+  const el = $("#msg"); el.className = "msg" + (tipo ? " " + tipo : "");
+  const huh = tipo === "err" ? buscarGusto("huh") : "";
+  el.innerHTML = (huh ? `<img src="${esc(huh)}" alt="" onerror="this.remove()">` : "") + "<span></span>";
+  el.lastChild.textContent = t;
+}
+const nuevaClave = () => Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, "0")).join("");
+const nuevoId = () => crypto.randomUUID ? crypto.randomUUID() : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> c / 4).toString(16));
+
+$("#form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const nombre = $("#nombre").value.trim();
+  const eventos = [...document.querySelectorAll("input[name=ev]:checked")].map(i => i.value);
+  const mensaje = $("#mensaje").value.trim();
+  if (!nombre) { msg("Poné tu nombre así sé quién sos.", "err"); $("#nombre").focus(); return; }
+  if (!eventos.length && !mensaje && !fotoBlob && !gifElegido) { msg("Marcá al menos un evento, o dejá un mensaje, una foto o un gif.", "err"); return; }
+  const btn = $("#enviar"); btn.disabled = true; msg(fotoBlob ? "Subiendo la foto..." : "Guardando...");
+  const previo = mio();
+  const id = previo ? yo.id : nuevoId(), clave = previo ? yo.clave : nuevaClave();
+  try {
+    let foto_url = fotoBorrada ? null : (previo?.foto_url ?? null);
+    if (fotoBlob) foto_url = await api.subirFoto(id, fotoBlob);
+    await api.save({id, nombre, eventos, mensaje: mensaje || null, foto_url, gif_url: gifElegido}, clave);
+    yo = {id, clave}; store.set("recibida_yo", yo);
+    fotoBlob = null; fotoBorrada = false; $("#foto").value = "";
+    await cargar();
+    msg(previo ? "Listo, cambios guardados." : "¡Anotado! Ya estás en el muro.", "ok");
+    confeti();
+    if (!previo) setTimeout(() => $("#muro").scrollIntoView({behavior: "smooth"}), 900);
+  } catch (err) {
+    console.error(err);
+    msg(err?.message?.includes("lugar") ? err.message : "No se pudo guardar. Revisá la conexión y probá de nuevo.", "err");
+  } finally { btn.disabled = false; }
+});
+
+let confirmar = false;
+$("#borrar").addEventListener("click", async () => {
+  const b = $("#borrar");
+  if (!confirmar) { confirmar = true; b.textContent = "Tocá de nuevo para confirmar"; setTimeout(() => { confirmar = false; b.textContent = "Borrar mi respuesta"; }, 4000); return; }
+  confirmar = false;
+  try {
+    await api.remove(yo.id, yo.clave);
+    yo = null; store.set("recibida_yo", null);
+    $("#form").reset(); elegirGif(null); $("#gifs").hidden = true; $("#prev").hidden = true; $("#sinFoto").hidden = true; $("#cc").textContent = "0 / 500";
+    b.textContent = "Borrar mi respuesta";
+    await cargar(); msg("Borrado. Si cambiás de idea, anotate de nuevo.", "ok");
+  } catch (err) { console.error(err); msg("No se pudo borrar. Probá de nuevo.", "err"); }
+});
+
+$("#filtros").addEventListener("click", e => { const f = e.target.closest("button")?.dataset.f; if (f) { filtro = f; render(); } });
+
+/* ---------- confeti (con cubitos pixelados) ---------- */
+function confeti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv = $("#confeti"), ctx = cv.getContext("2d"); cv.hidden = false;
+  const W = cv.width = innerWidth, H = cv.height = innerHeight;
+  const cols = ["#1a3fd6","#9fd2ff","#ffffff","#ff6fae","#3a8dff","#0a1745"];
+  const ps = Array.from({length: 170}, () => ({x: W / 2 + (Math.random() - .5) * 120, y: H * .7, vx: (Math.random() - .5) * 16, vy: -Math.random() * 18 - 8, w: 6 + Math.random() * 8, a: Math.random() * 6, va: (Math.random() - .5) * .4, c: cols[Math.floor(Math.random() * cols.length)], cubo: Math.random() < .25}));
+  const t0 = performance.now();
+  (function paso(t) {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of ps) {
+      p.vy += .45; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va;
+      ctx.save(); ctx.translate(p.x, p.y);
+      if (p.cubo) { ctx.fillStyle = p.c; ctx.fillRect(-5, -5, 10, 10); }
+      else { ctx.rotate(p.a); ctx.fillStyle = p.c; ctx.fillRect(-p.w / 2, -p.w / 4, p.w, p.w / 2); }
+      ctx.restore();
+    }
+    if (t - t0 < 3200) requestAnimationFrame(paso); else { ctx.clearRect(0, 0, W, H); cv.hidden = true; }
+  })(t0);
+}
+
+/* ---------- arranque ---------- */
+cargar().then(llenarForm);
+api.subscribe(() => cargar());
+}
+</script>
+</body>
+</html>
