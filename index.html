@@ -181,6 +181,13 @@ h2{font-size:clamp(32px,4.6vw,52px);color:var(--azul);margin-bottom:10px}
 /* formulario */
 .anotate{background:var(--cielo)}
 .anotate h2{color:var(--noche)}
+.editando{background:#fff;border:2px dashed var(--azul);border-radius:18px;padding:14px 18px;margin:0 0 18px;display:grid;gap:8px;color:var(--noche)}
+.editando p{margin:0}
+.editando .otro{font-size:14px;color:var(--gris);display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.editando #copiado{font-weight:700;color:var(--azul)}
+.pola .editar{border:0;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:5px;z-index:2;transition:transform .15s}
+.pola .editar:hover,.pola .editar:focus-visible{transform:scale(1.08)}
+.pola .editar svg{width:12px;height:12px}
 .anotate .sub{color:var(--noche)}
 .form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:30px;background:#fff;border-radius:28px;padding:clamp(20px,3vw,38px);box-shadow:0 24px 40px -24px rgba(10,23,69,.5)}
 label.t,.t{display:block;font-weight:800;margin-bottom:6px}
@@ -324,6 +331,10 @@ footer .cuando{font:400 clamp(15px,1.6vw,19px) Silkscreen,monospace;color:var(--
   <div class="banderines" aria-hidden="true"></div>
   <div class="wrap">
     <h2 id="formTitulo">Anotate</h2>
+    <div class="editando" id="editando" hidden>
+      <p><b>Ya estás en el muro.</b> Cambiá tu mensaje, foto, gif o a qué vas, y tocá <b>Guardar cambios</b>.</p>
+      <p class="otro">¿Querés editarlo desde otro celu o compu? <button type="button" class="btn chico" id="copiarLink">Copiar mi link para editar</button> <span id="copiado" role="status"></span></p>
+    </div>
     <form class="form" id="form" novalidate>
       <div>
         <div class="campo">
@@ -631,7 +642,10 @@ const SIMULADOS = !SIMULAR ? [] : (() => {
 
 /* ---------- estado ---------- */
 let lista = [], filtro = "todos", fotoBlob = null, fotoBorrada = false, gifElegido = null;
-let yo = store.get("recibida_yo"); // {id, clave}
+let yo = store.get("recibida_yo"), conLink = false; // {id, clave}
+// link para editar desde otro dispositivo: ...#editar=<id>.<clave>
+{ const h = /^#editar=([0-9a-f-]{36})\.([0-9a-f]{16,128})$/i.exec(location.hash);
+  if (h) { conLink = true; yo = { id: h[1].toLowerCase(), clave: h[2].toLowerCase() }; store.set("recibida_yo", yo); history.replaceState(null, "", location.pathname + location.search + "#anotate"); } }
 const mio = () => yo && lista.find(x => x.id === yo.id);
 
 async function cargar() {
@@ -694,7 +708,7 @@ function render() {
     const gif = gifOk(x.gif_url) || (x.simulado && /^gustos\//.test(x.gif_url || "")) ? x.gif_url : "";
     const tags = (x.eventos || []).filter(id => EV[id]).map(id => `<span>${esc(EV[id].titulo)}</span>`).join("");
     return `<figure class="pola" style="--r:${r}deg;--t:${t}deg;--c:${c};--tape:${tape}">
-      ${yo && yo.id === x.id ? '<span class="vos">vos</span>' : ""}
+      ${yo && yo.id === x.id ? '<button type="button" class="vos editar" data-editar aria-label="Editar lo que pusiste en el muro">vos · editar<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M8 1l3 3-6 6H2V7z" fill="currentColor"/></svg></button>' : ""}
       ${foto || gif ? `${foto ? `<img src="${esc(foto)}" alt="Foto de ${esc(x.nombre)}" loading="lazy">` : ""}${gif ? `<img src="${esc(gif)}" alt="GIF de ${esc(x.nombre)}" loading="lazy">` : ""}${x.mensaje ? `<p class="txt">${esc(x.mensaje)}</p>` : ""}`
              : `<div class="nota">${esc(x.mensaje || "¡Voy!")}</div>`}
       <figcaption class="quien">${esc(x.nombre)}</figcaption><div class="tags">${tags || "<span>Solo saluda</span>"}</div></figure>`;
@@ -703,7 +717,8 @@ function render() {
   const m = mio();
   $("#borrar").hidden = !m;
   $("#enviar").textContent = m ? "Guardar cambios" : "Anotarme";
-  $("#formTitulo").textContent = m ? "Ya te anotaste" : "Anotate";
+  $("#formTitulo").textContent = m ? "Editá lo tuyo" : "Anotate";
+  $("#editando").hidden = !m;
 }
 
 function llenarForm() {
@@ -860,6 +875,21 @@ $("#form").addEventListener("submit", async e => {
   } finally { btn.disabled = false; }
 });
 
+/* editar lo que pusiste: desde tu post del muro, o con tu link desde otro dispositivo */
+document.addEventListener("click", e => {
+  if (!e.target.closest("[data-editar]") || !mio()) return;
+  llenarForm(); msg(""); irA($("#anotate"));
+  setTimeout(() => $("#mensaje").focus({ preventScroll: true }), 900);
+});
+const linkEditar = () => yo ? `${location.origin}${location.pathname}#editar=${yo.id}.${yo.clave}` : "";
+$("#copiarLink").addEventListener("click", async () => {
+  const l = linkEditar(); if (!l) return;
+  let ok = false; try { await navigator.clipboard.writeText(l); ok = true; } catch {}
+  if (!ok) { ok = !!prompt("Copiá este link y guardalo (no lo compartas: con él se puede editar lo tuyo):", l); }
+  $("#copiado").textContent = ok ? "¡Copiado! Guardalo y no lo compartas." : "";
+  setTimeout(() => $("#copiado").textContent = "", 6000);
+});
+
 let confirmar = false;
 $("#borrar").addEventListener("click", async () => {
   const b = $("#borrar");
@@ -962,7 +992,7 @@ function lluvia(cv, n) {
 document.querySelectorAll(".lluvia").forEach(cv => lluvia(cv, cv.closest("footer") ? 80 : 60));
 
 /* ---------- arranque ---------- */
-cargar().then(llenarForm);
+cargar().then(() => { llenarForm(); if (conLink) setTimeout(() => irA($("#anotate")), 300); });
 api.subscribe(() => cargar());
 }
 </script>

@@ -76,4 +76,4 @@ Si clonás el repo en otra compu, corré una vez `git config core.hooksPath .git
 
 Si alguien sube algo que no va: en Supabase, **Table Editor > invitados**, borrá la fila. Las fotos quedan en **Storage > fotos**.
 
-Cada invitado puede editar o borrar su propia respuesta desde el mismo celular o compu donde se anotó.
+Cada invitado puede editar o borrar su propia respuesta: en su post del muro aparece **vos · editar**, que lo lleva al formulario con todo cargado. Para editar desde otro celular o compu, arriba del formulario está **Copiar mi link para editar**: ese link abre la página ya lista para editar lo suyo (por eso no hay que compartirlo).
