@@ -26,15 +26,16 @@ window.CONFIG = {
               mapa: "-31.4281982,-64.1892979", link: "https://maps.app.goo.gl/Vt6KD4q1Qpy3EWvB9" }
   },
   eventos: [
-    { id: "tesis",  titulo: "Presentación de tesis", hora: "18:00", lugar: "facu", gusto: "kevin",
+    { id: "tesis",  titulo: "Presentación de tesis", hora: "18:00", lugar: "facu", gusto: "kevin", inicio: "18:00", fin: "19:30",
       texto: "Vení a ver cómo presento Isotermia. Capacidad a confirmar." },
-    { id: "huevos", titulo: "Tirada de huevos y caravana", hora: "Al salir", lugar: "facu", gusto: "peluqueria",
+    { id: "huevos", titulo: "Tirada de huevos y caravana", hora: "Al salir", lugar: "facu", gusto: "peluqueria", inicio: "19:30", fin: "20:30",
       texto: "Vení a ver cómo me pelan y me tiran huevos. De ahí nos vamos en caravana hasta Malbec, esperemos que no nos frenen." },
-    { id: "malbec", titulo: "Malbec y después joda", hora: "20:30", lugar: "malbec", gusto: "piplup-bailando",
+    { id: "malbec", titulo: "Malbec y después joda", hora: "20:30", lugar: "malbec", gusto: "piplup-bailando", inicio: "20:30", fin: "03:00",
       texto: "Mesa reservada a las 20:30. Después salimos de joda a un lugar sorpresa (ni yo sé todavía)." }
   ],
   // Las fotos y gifs salen de la carpeta gustos/ (ver LEEME.md). Las primeras 6 van al collage de arriba.
   // gusto: palabra del nombre de un archivo de gustos/ que aparece pegado en la tarjeta del evento.
+  // inicio / fin: horario para "Agendar" (hora de Córdoba). Si fin es más temprano que inicio, termina al otro día.
   // Palabras de la cinta que corre:
   cinta: ["Ingeniero Teoooooooooooooooooooooooooooooooooooo"],
   // Clave de KLIPY para buscar gifs en el muro (gratis en partner.klipy.com > API Keys). Vacío = sin gifs.
@@ -153,6 +154,11 @@ h2{font-size:clamp(32px,4.6vw,52px);color:var(--azul);margin-bottom:10px}
 .ev .cuerpo{padding:18px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
 .ev p{margin:0}
 .ev .donde{font-size:14px;font-weight:700;color:var(--azul)}
+.agendar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--gris)}
+.agendar span{flex-basis:100%}
+.cal{display:inline-flex;align-items:center;gap:5px;border:2px solid var(--linea);background:#fff;color:var(--azul2);border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;font-weight:700;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s}
+.cal::before{content:"";width:12px;height:12px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 3h10v8H1zM1 2h10v2H1zM3 0h2v3H3zm4 0h2v3H7z' fill='%23000'/%3E%3Cpath d='M3 6h2v2H3zm4 0h2v2H7z' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1 3h10v8H1zM1 2h10v2H1zM3 0h2v3H3zm4 0h2v3H7z'/%3E%3C/svg%3E") center/contain no-repeat}
+.cal:hover,.cal:focus-visible{background:var(--hielo);border-color:var(--azul)}
 .ev .van{margin-top:auto;padding-top:14px;border-top:2px dashed var(--linea)}
 .ev .van b{font-size:15px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -633,6 +639,36 @@ async function cargar() {
   catch (e) { console.error(e); $("#muroGrid").innerHTML = '<div class="vacio"><h3>No se pudo cargar el muro</h3><p>Probá recargar en un ratito.</p></div>'; }
 }
 
+/* ---------- agendar en el calendario (hora de Córdoba = UTC-3, sin horario de verano) ---------- */
+function horario(e) {
+  const [y, mo, d] = C.fecha.split("-").map(Number), hm = t => t.split(":").map(Number);
+  const [hi, mi] = hm(e.inicio), [hf, mf] = hm(e.fin || e.inicio);
+  const ini = new Date(Date.UTC(y, mo - 1, d, hi + 3, mi)), fin = new Date(Date.UTC(y, mo - 1, d, hf + 3, mf));
+  if (fin <= ini) fin.setUTCDate(fin.getUTCDate() + 1);   // termina al otro día
+  return [ini, fin];
+}
+const utc = f => f.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+const paginaUrl = () => location.origin + location.pathname;
+const tituloCal = e => `${C.nombre} se recibe: ${e.titulo}`;
+const lugarCal = e => { const l = C.lugares[e.lugar]; return l ? `${l.nombre}, ${l.direccion}, Córdoba` : ""; };
+const detalleCal = e => `${e.texto}\n\nCómo llegar: ${C.lugares[e.lugar]?.link || ""}\nAnotate y dejá algo en el muro: ${paginaUrl()}`;
+function googleCal(e) {
+  const [ini, fin] = horario(e);
+  return "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action: "TEMPLATE", text: tituloCal(e), dates: utc(ini) + "/" + utc(fin), details: detalleCal(e), location: lugarCal(e), ctz: "America/Argentina/Cordoba" });
+}
+function bajarIcs(e) {
+  const [ini, fin] = horario(e), t = s => String(s).replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\r?\n/g, "\\n");
+  const doblar = l => { const out = []; while (new TextEncoder().encode(l).length > 74) { let n = 74; while (new TextEncoder().encode(l.slice(0, n)).length > 74) n--; out.push(l.slice(0, n)); l = " " + l.slice(n); } out.push(l); return out.join("\r\n"); };
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//recibida//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "BEGIN:VEVENT",
+    `UID:${e.id}-${C.fecha}@recibida`, `DTSTAMP:${utc(new Date())}`, `DTSTART:${utc(ini)}`, `DTEND:${utc(fin)}`,
+    `SUMMARY:${t(tituloCal(e))}`, `LOCATION:${t(lugarCal(e))}`, `DESCRIPTION:${t(detalleCal(e))}`, `URL:${paginaUrl()}`,
+    "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${t(e.titulo)}`, "TRIGGER:-PT1H", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].map(doblar).join("\r\n") + "\r\n";
+  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar;charset=utf-8" }));
+  const a = document.createElement("a"); a.href = url; a.download = `${e.id}.ics`; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+document.addEventListener("click", ev => { const b = ev.target.closest("[data-ics]"); if (!b) return; const e = C.eventos.find(x => x.id === b.dataset.ics); if (e) bajarIcs(e); });
+
 function render() {
   $("#eventos").innerHTML = C.eventos.map(e => {
     const van = lista.filter(x => (x.eventos || []).includes(e.id));
@@ -640,6 +676,7 @@ function render() {
     const pega = e.gusto ? buscarGusto(e.gusto) : "";
     return `<article class="ev"><div class="top">${pega ? `<span class="pega" aria-hidden="true"><img src="${esc(pega)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>` : ""}<div class="hora">${esc(e.hora)}</div><h3>${esc(e.titulo)}</h3></div>
       <div class="cuerpo"><p>${esc(e.texto)}</p><div class="donde">${esc(C.lugares[e.lugar]?.nombre || "")}</div>
+      ${C.fecha && e.inicio ? `<div class="agendar"><span>Agendar:</span><a class="cal" href="${esc(googleCal(e))}" target="_blank" rel="noopener" aria-label="Agendar en Google Calendar">Google</a><button type="button" class="cal" data-ics="${esc(e.id)}">iPhone / Outlook</button></div>` : ""}
       <div class="van"><b>${van.length ? van.length + (van.length === 1 ? " persona va" : " personas van") : "Todavía nadie, ¡estrenalo vos!"}</b>
       <div class="chips">${van.slice(0, max).map(x => `<span class="chip">${esc(x.nombre)}</span>`).join("")}${van.length > max ? `<button type="button" class="chip mas" aria-expanded="false" aria-label="Ver los ${van.length}">+${van.length - max}</button>` : ""}</div>
       ${van.length > max ? `<div class="todos" role="tooltip"><b>Van los ${van.length}</b><div class="chips">${van.map(x => `<span class="chip">${esc(x.nombre)}</span>`).join("")}</div></div>` : ""}</div></div></article>`;
